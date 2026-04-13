@@ -93,7 +93,8 @@ bot.on('message', async (msg) => {
     }
   } catch (err) {
     console.error('AI Error:', err.message);
-    bot.sendMessage(chatId, `❌ Ошибка: ${err.message}`);
+    console.error('AI Error Details:', JSON.stringify(err.response?.data || err.cause || {}, null, 2));
+    bot.sendMessage(chatId, `❌ Ошибка AI: ${err.message}\nПроверьте OPENROUTER_API_KEY`);
   }
 });
 
