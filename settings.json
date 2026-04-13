@@ -8,7 +8,7 @@
     "my-telegram": {
       "type": "telegram",
       "token": "7931588236:AAFOlDfKOJsZaHeuvSCDkEdqZlBbPx1wGGM",
-      "model": "Qwen/Qwen3.5-35B-A3B",
+      "model": "Qwen/Qwen2.5-72B-Instruct",
       "senderPolicy": "allowlist",
       "allowedUsers": ["263593715"],
       "sessionScope": "user",
@@ -16,5 +16,8 @@
       "instructions": "You are a concise coding assistant responding via Telegram. Keep responses under 4000 characters. Answer in the user's language.",
       "groupPolicy": "disabled"
     }
+  },
+  "permissions": {
+    "allow": ["Bash(*)", "Read(*)", "Write(*)", "Edit(*)"]
   }
 }

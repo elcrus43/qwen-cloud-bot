@@ -12,4 +12,4 @@ RUN npm install
 ENV OPENAI_API_KEY=sk-gftdasrbtbpncvhszmtgbvwmtyezrkxliokicfrmuayjkcnt
 ENV OPENAI_BASE_URL=https://api.siliconflow.cn/v1
 
-CMD ["npx", "@qwen-code/qwen-code@latest", "channel", "start", "my-telegram"]
+CMD ["npx", "@qwen-code/qwen-code@latest", "channel", "start", "my-telegram", "--approval-mode", "yolo"]
