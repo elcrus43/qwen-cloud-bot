@@ -1,0 +1,10 @@
+{
+  "name": "qwen-cloud-bot",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "qwen channel start my-telegram"
+  },
+  "dependencies": {
+    "@qwen-code/qwen-code": "latest"
+  }
+}

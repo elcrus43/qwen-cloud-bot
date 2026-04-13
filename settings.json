@@ -1,0 +1,20 @@
+{
+  "channels": {
+    "my-telegram": {
+      "type": "telegram",
+      "token": "$TELEGRAM_BOT_TOKEN",
+      "model": "qwen3.6-plus",
+      "senderPolicy": "allowlist",
+      "allowedUsers": ["263593715"],
+      "sessionScope": "user",
+      "cwd": "/app/workspace",
+      "instructions": "You are a concise coding assistant responding via Telegram. Keep responses short. You have access to the file system at /app/workspace.",
+      "groupPolicy": "disabled",
+      "groups": {
+        "*": {
+          "requireMention": true
+        }
+      }
+    }
+  }
+}
