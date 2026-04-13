@@ -2,7 +2,8 @@
   "security": {
     "auth": {
       "selectedType": "openai",
-      "openaiApiKey": "$OPENAI_API_KEY"
+      "openaiApiKey": "$OPENAI_API_KEY",
+      "baseUrl": "https://api.siliconflow.cn/v1"
     }
   },
   "channels": {
@@ -15,8 +16,7 @@
       "sessionScope": "user",
       "cwd": "/app/workspace",
       "instructions": "You are a concise coding assistant responding via Telegram. Keep responses under 4000 characters. Answer in the user's language.",
-      "groupPolicy": "disabled",
-      "openaiBaseUrl": "https://api.siliconflow.cn/v1"
+      "groupPolicy": "disabled"
     }
   }
 }
