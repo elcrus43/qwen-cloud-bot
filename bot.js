@@ -8,19 +8,17 @@ const MODEL = process.env.MODEL || 'qwen/qwen3-coder:free';
 const ALLOWED_USER_ID = parseInt(process.env.ALLOWED_USER_ID || '263593715');
 const PORT = parseInt(process.env.PORT || '8080');
 
-// Определяем публичный URL для webhook
-const PUBLIC_URL = process.env.WEBHOOK_URL 
-  || process.env.RAILWAY_PUBLIC_URL 
-  || `https://${process.env.RAILWAY_STATIC_URL || 'localhost'}`;
+// Определяем публичный URL (обязательно с https://)
+let PUBLIC_URL = process.env.WEBHOOK_URL || process.env.RAILWAY_PUBLIC_URL || '';
+if (PUBLIC_URL && !PUBLIC_URL.startsWith('http')) {
+  PUBLIC_URL = 'https://' + PUBLIC_URL;
+}
 
 const app = express();
 app.use(express.json());
 
-// Создаём бота в режиме webhook (Express сам обрабатывает POST запросы)
-const bot = new TelegramBot(TOKEN, { 
-  polling: false,
-  webHook: { port: PORT }
-});
+// Бот БЕЗ встроенного сервера — только Express
+const bot = new TelegramBot(TOKEN, { polling: false });
 
 const client = new OpenAI({
   apiKey: OPENROUTER_API_KEY,
@@ -29,26 +27,32 @@ const client = new OpenAI({
 
 const conversations = {};
 
-// Устанавливаем webhook при старте
+// Webhook endpoint — единственный обработчик POST
+app.post('/webhook', (req, res) => {
+  bot.processUpdate(req.body);
+  res.sendStatus(200);
+});
+
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
 async function setupWebhook() {
-  if (PUBLIC_URL && PUBLIC_URL !== 'https://localhost') {
-    const url = `${PUBLIC_URL}/bot${TOKEN}`;
+  if (PUBLIC_URL) {
+    const url = `${PUBLIC_URL}/webhook`;
     try {
       await bot.setWebHook(url);
       console.log(`✅ Webhook set: ${url}`);
     } catch (err) {
       console.error('⚠️ Webhook setup failed:', err.message);
-      console.log('ℹ️ Will retry on first message');
     }
   } else {
-    console.log('⚠️ No public URL detected, webhook not configured');
+    console.log('⚠️ No WEBHOOK_URL set, using polling fallback');
+    bot.startPolling();
   }
 }
 
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.listen(PORT, () => {
   console.log(`✅ Server listening on port ${PORT}`);
-  console.log(`🌐 Public URL: ${PUBLIC_URL}`);
+  console.log(`🌐 Public URL: ${PUBLIC_URL || 'not set'}`);
   setupWebhook();
 });
 
