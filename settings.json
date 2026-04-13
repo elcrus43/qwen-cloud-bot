@@ -1,15 +1,13 @@
 {
   "security": {
     "auth": {
-      "selectedType": "openai",
-      "openaiApiKey": "$OPENAI_API_KEY",
-      "baseUrl": "https://api.siliconflow.cn/v1"
+      "selectedType": "openai"
     }
   },
   "channels": {
     "my-telegram": {
       "type": "telegram",
-      "token": "$TELEGRAM_BOT_TOKEN",
+      "token": "7931588236:AAFOlDfKOJsZaHeuvSCDkEdqZlBbPx1wGGM",
       "model": "Qwen/Qwen3.5-35B-A3B",
       "senderPolicy": "allowlist",
       "allowedUsers": ["263593715"],
