@@ -4,9 +4,14 @@ const express = require('express');
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
-const MODEL = process.env.MODEL || 'qwen/qwen3-coder:free';
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL || 'https://openrouter.ai/api/v1';
+const MODEL = process.env.MODEL || 'gemini-2.5-flash';
 const ALLOWED_USER_ID = parseInt(process.env.ALLOWED_USER_ID || '263593715');
 const PORT = parseInt(process.env.PORT || '8080');
+
+const apiKey = OPENAI_API_KEY || OPENROUTER_API_KEY;
+const baseURL = OPENAI_BASE_URL;
 
 // Определяем публичный URL (обязательно с https://)
 let PUBLIC_URL = process.env.WEBHOOK_URL || process.env.RAILWAY_PUBLIC_URL || '';
@@ -21,8 +26,8 @@ app.use(express.json());
 const bot = new TelegramBot(TOKEN, { polling: false });
 
 const client = new OpenAI({
-  apiKey: OPENROUTER_API_KEY,
-  baseURL: 'https://openrouter.ai/api/v1'
+  apiKey: apiKey,
+  baseURL: baseURL
 });
 
 const conversations = {};
