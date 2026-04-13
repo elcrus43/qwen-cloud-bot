@@ -8,9 +8,8 @@ COPY bot.js .
 RUN npm install
 
 ENV TELEGRAM_BOT_TOKEN=7931588236:AAFOlDfKOJsZaHeuvSCDkEdqZlBbPx1wGGM
-ENV OPENAI_API_KEY=sk-gftdasrbtbpncvhszmtgbvwmtyezrkxliokicfrmuayjkcnt
-ENV OPENAI_BASE_URL=https://api.siliconflow.cn/v1
-ENV MODEL=Qwen/Qwen2.5-72B-Instruct
+ENV OPENROUTER_API_KEY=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
+ENV MODEL=qwen/qwen3-coder:free
 ENV ALLOWED_USER_ID=263593715
 
 CMD ["node", "bot.js"]

@@ -8,7 +8,7 @@
     "my-telegram": {
       "type": "telegram",
       "token": "7931588236:AAFOlDfKOJsZaHeuvSCDkEdqZlBbPx1wGGM",
-      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "model": "qwen/qwen3-coder:free",
       "senderPolicy": "allowlist",
       "allowedUsers": ["263593715"],
       "sessionScope": "user",
