@@ -1,18 +1,44 @@
 const TelegramBot = require('node-telegram-bot-api');
 const { OpenAI } = require('openai');
+const express = require('express');
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const MODEL = process.env.MODEL || 'qwen/qwen3-coder:free';
 const ALLOWED_USER_ID = parseInt(process.env.ALLOWED_USER_ID || '263593715');
+const PORT = process.env.PORT || 3000;
 
-const bot = new TelegramBot(TOKEN, { polling: true });
-const client = new OpenAI({ 
-  apiKey: OPENROUTER_API_KEY, 
-  baseURL: 'https://openrouter.ai/api/v1' 
+// Webhook URL (Railway предоставляет DOMAIN или RAILWAY_PUBLIC_URL)
+const WEBHOOK_URL = process.env.WEBHOOK_URL || process.env.RAILWAY_PUBLIC_URL || process.env.DOMAIN;
+
+const app = express();
+
+const bot = new TelegramBot(TOKEN, {
+  webHook: {
+    port: PORT,
+  },
+});
+
+const client = new OpenAI({
+  apiKey: OPENROUTER_API_KEY,
+  baseURL: 'https://openrouter.ai/api/v1'
 });
 
 const conversations = {};
+
+// Устанавливаем webhook
+async function setupWebhook() {
+  if (WEBHOOK_URL) {
+    await bot.setWebHook(`${WEBHOOK_URL}/bot${TOKEN}`);
+    console.log(`✅ Webhook set: ${WEBHOOK_URL}/bot***`);
+  }
+}
+
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+app.listen(PORT, () => {
+  console.log(`✅ Server listening on port ${PORT}`);
+  setupWebhook();
+});
 
 bot.onText(/\/start/, (msg) => {
   bot.sendMessage(msg.chat.id, '👋 Qwen AI Bot (OpenRouter) готов! Задайте вопрос.');
