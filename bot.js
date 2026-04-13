@@ -6,18 +6,12 @@ const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const MODEL = process.env.MODEL || 'qwen/qwen3-coder:free';
 const ALLOWED_USER_ID = parseInt(process.env.ALLOWED_USER_ID || '263593715');
-const PORT = process.env.PORT || 3000;
-
-// Webhook URL (Railway предоставляет DOMAIN или RAILWAY_PUBLIC_URL)
-const WEBHOOK_URL = process.env.WEBHOOK_URL || process.env.RAILWAY_PUBLIC_URL || process.env.DOMAIN;
+const PORT = parseInt(process.env.PORT || '8080');
 
 const app = express();
 
-const bot = new TelegramBot(TOKEN, {
-  webHook: {
-    port: PORT,
-  },
-});
+// Создаём бота без встроенного сервера — webhook через Express
+const bot = new TelegramBot(TOKEN, { polling: false });
 
 const client = new OpenAI({
   apiKey: OPENROUTER_API_KEY,
@@ -26,18 +20,25 @@ const client = new OpenAI({
 
 const conversations = {};
 
-// Устанавливаем webhook
-async function setupWebhook() {
-  if (WEBHOOK_URL) {
-    await bot.setWebHook(`${WEBHOOK_URL}/bot${TOKEN}`);
-    console.log(`✅ Webhook set: ${WEBHOOK_URL}/bot***`);
-  }
-}
+// Webhook endpoint
+app.post(`/bot${TOKEN}`, (req, res) => {
+  bot.processUpdate(req.body);
+  res.status(200).end();
+});
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
-app.listen(PORT, () => {
+app.use(express.json());
+
+app.listen(PORT, async () => {
   console.log(`✅ Server listening on port ${PORT}`);
-  setupWebhook();
+  
+  const webhookUrl = process.env.WEBHOOK_URL || process.env.RAILWAY_PUBLIC_URL || process.env.DOMAIN;
+  if (webhookUrl) {
+    await bot.setWebHook(`${webhookUrl}/bot${TOKEN}`);
+    console.log(`✅ Webhook set: ${webhookUrl}/bot***`);
+  } else {
+    console.log('⚠️ WEBHOOK_URL not set, webhook not configured');
+  }
 });
 
 bot.onText(/\/start/, (msg) => {
