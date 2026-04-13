@@ -2,9 +2,10 @@
   "name": "qwen-cloud-bot",
   "version": "1.0.0",
   "scripts": {
-    "start": "qwen channel start my-telegram"
+    "start": "node bot.js"
   },
   "dependencies": {
-    "@qwen-code/qwen-code": "latest"
+    "node-telegram-bot-api": "^0.66.0",
+    "openai": "^4.0.0"
   }
 }
