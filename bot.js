@@ -8,10 +8,19 @@ const MODEL = process.env.MODEL || 'qwen/qwen3-coder:free';
 const ALLOWED_USER_ID = parseInt(process.env.ALLOWED_USER_ID || '263593715');
 const PORT = parseInt(process.env.PORT || '8080');
 
-const app = express();
+// Определяем публичный URL для webhook
+const PUBLIC_URL = process.env.WEBHOOK_URL 
+  || process.env.RAILWAY_PUBLIC_URL 
+  || `https://${process.env.RAILWAY_STATIC_URL || 'localhost'}`;
 
-// Создаём бота без встроенного сервера — webhook через Express
-const bot = new TelegramBot(TOKEN, { polling: false });
+const app = express();
+app.use(express.json());
+
+// Создаём бота в режиме webhook (Express сам обрабатывает POST запросы)
+const bot = new TelegramBot(TOKEN, { 
+  polling: false,
+  webHook: { port: PORT }
+});
 
 const client = new OpenAI({
   apiKey: OPENROUTER_API_KEY,
@@ -20,25 +29,27 @@ const client = new OpenAI({
 
 const conversations = {};
 
-// Webhook endpoint
-app.post(`/bot${TOKEN}`, (req, res) => {
-  bot.processUpdate(req.body);
-  res.status(200).end();
-});
+// Устанавливаем webhook при старте
+async function setupWebhook() {
+  if (PUBLIC_URL && PUBLIC_URL !== 'https://localhost') {
+    const url = `${PUBLIC_URL}/bot${TOKEN}`;
+    try {
+      await bot.setWebHook(url);
+      console.log(`✅ Webhook set: ${url}`);
+    } catch (err) {
+      console.error('⚠️ Webhook setup failed:', err.message);
+      console.log('ℹ️ Will retry on first message');
+    }
+  } else {
+    console.log('⚠️ No public URL detected, webhook not configured');
+  }
+}
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
-app.use(express.json());
-
-app.listen(PORT, async () => {
+app.listen(PORT, () => {
   console.log(`✅ Server listening on port ${PORT}`);
-  
-  const webhookUrl = process.env.WEBHOOK_URL || process.env.RAILWAY_PUBLIC_URL || process.env.DOMAIN;
-  if (webhookUrl) {
-    await bot.setWebHook(`${webhookUrl}/bot${TOKEN}`);
-    console.log(`✅ Webhook set: ${webhookUrl}/bot***`);
-  } else {
-    console.log('⚠️ WEBHOOK_URL not set, webhook not configured');
-  }
+  console.log(`🌐 Public URL: ${PUBLIC_URL}`);
+  setupWebhook();
 });
 
 bot.onText(/\/start/, (msg) => {
