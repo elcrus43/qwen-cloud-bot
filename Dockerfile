@@ -7,9 +7,10 @@ COPY bot.js .
 
 RUN npm install
 
-ENV TELEGRAM_BOT_TOKEN=7931588236:AAFOlDfKOJsZaHeuvSCDkEdqZlBbPx1wGGM
-ENV OPENROUTER_API_KEY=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
-ENV MODEL=qwen/qwen3-coder:free
-ENV ALLOWED_USER_ID=263593715
+# Secrets should be passed via environment variables at runtime
+# ENV TELEGRAM_BOT_TOKEN=...
+# ENV OPENROUTER_API_KEY=...
+# ENV MODEL=...
+# ENV ALLOWED_USER_ID=...
 
 CMD ["node", "bot.js"]
