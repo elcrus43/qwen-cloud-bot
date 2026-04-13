@@ -12,4 +12,4 @@ COPY settings.json /root/.qwen/settings.json
 
 EXPOSE 3000
 
-CMD ["qwen", "channel", "start", "my-telegram"]
+CMD ["npx", "@qwen-code/qwen-code", "channel", "start", "my-telegram"]
